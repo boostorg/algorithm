@@ -31,6 +31,33 @@ My goal is to run regular algorithm reviews, similar to the Boost library review
 Boost.Algorithm uses Boost.Range, Boost.Assert, Boost.Array, Boost.TypeTraits, and Boost.StaticAssert.
 
 
+[heading Constant evaluation]
+
+Many algorithms use `BOOST_CXX14_CONSTEXPR`, including `all_of`,
+`any_of`, `none_of`, `one_of`, `find_if_not`, `is_sorted`, `equal`,
+`mismatch`, and `clamp`. These overloads can be evaluated at compile time
+when the compiler supports C++14 relaxed `constexpr` and the operations on
+their arguments are valid in a constant expression. The C++11 and C++14
+section names refer to the standard versions that introduced the algorithms.
+They do not indicate the language version required for constant evaluation.
+
+For example, the iterator overload of `all_of_equal` can be used with a
+built-in array:
+
+```
+#include <boost/algorithm/cxx11/all_of.hpp>
+
+constexpr int values[] = {3, 3, 3};
+static_assert(boost::algorithm::all_of_equal(values, values + 3, 3),
+              "All values must equal 3");
+```
+
+Range overloads also depend on the range access functions being usable in a
+constant expression. Check the declaration of the specific overload in its
+header for the annotation. Some algorithms, such as `partition_point`, do not
+have a `constexpr` annotation.
+
+
 [heading Acknowledgements]
 
 Thanks to all the people who have reviewed this library and made suggestions for improvements. Steven Watanabe and Sean Parent, in particular, have provided a great deal of help.
