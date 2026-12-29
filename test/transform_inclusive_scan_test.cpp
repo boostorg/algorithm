@@ -10,6 +10,7 @@
 #include <vector>
 #include <functional>
 #include <numeric>
+#include <string>
 
 #include <boost/config.hpp>
 #include <boost/algorithm/cxx11/iota.hpp>
@@ -106,6 +107,39 @@ void basic_transform_inclusive_scan_tests()
     ba::transform_inclusive_scan(v.begin(), v.end(), std::back_inserter(res), std::plus<int>(), identity<int>());
     BOOST_CHECK(res.empty());
     }
+}
+
+struct half
+{
+    double operator()(int value) const { return value / 2.0; }
+};
+
+void test_transformed_value_type()
+{
+    const int input[] = {1, 2, 3};
+    double output[3] = {};
+    const double expected[] = {0.5, 1.5, 3.0};
+
+    for (int count = 0; count <= 3; ++count) {
+        BOOST_CHECK(ba::transform_inclusive_scan(input, input + count, output,
+            std::plus<double>(), half()) == output + count);
+        BOOST_CHECK_EQUAL_COLLECTIONS(output, output + count, expected, expected + count);
+    }
+}
+
+struct to_digit
+{
+    std::string operator()(int value) const { return std::string(1, char('0' + value)); }
+};
+
+void test_nonconvertible_transformed_type()
+{
+    const int input[] = {1, 2, 3};
+    std::vector<std::string> output;
+    const std::string expected[] = {"1", "12", "123"};
+    ba::transform_inclusive_scan(input, input + 3, std::back_inserter(output),
+        std::plus<std::string>(), to_digit());
+    BOOST_CHECK_EQUAL_COLLECTIONS(output.begin(), output.end(), expected, expected + 3);
 }
 
 void test_transform_inclusive_scan()
@@ -229,5 +263,7 @@ void test_transform_inclusive_scan_init()
 BOOST_AUTO_TEST_CASE( test_main )
 {
   test_transform_inclusive_scan();
+  test_transformed_value_type();
+  test_nonconvertible_transformed_type();
   test_transform_inclusive_scan_init();
 }

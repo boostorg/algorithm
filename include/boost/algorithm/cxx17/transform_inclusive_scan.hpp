@@ -52,6 +52,23 @@ OutputIterator transform_inclusive_scan(InputIterator first, InputIterator last,
     return result;
 }
 
+namespace detail {
+
+// Deduce the accumulator from the transformed value, including in C++03.
+template<class InputIterator, class OutputIterator,
+         class BinaryOperation, class UnaryOperation, class T>
+OutputIterator transform_inclusive_scan_first(InputIterator first, InputIterator last,
+                                              OutputIterator result, BinaryOperation& bOp,
+                                              UnaryOperation& uOp, T init)
+{
+    *result++ = init;
+    if (++first != last)
+        return boost::algorithm::transform_inclusive_scan(first, last, result, bOp, uOp, init);
+    return result;
+}
+
+} // namespace detail
+
 /// \fn transform_inclusive_scan ( InputIterator first, InputIterator last, OutputIterator result, BinaryOperation bOp, UnaryOperation uOp, T init )
 /// \brief Transforms elements from the input range with uOp and then combines
 /// those transformed elements with bOp such that the n-1th element and the nth
@@ -72,13 +89,8 @@ OutputIterator transform_inclusive_scan(InputIterator first, InputIterator last,
                                         OutputIterator result,
                                         BinaryOperation bOp, UnaryOperation uOp)
 {
-    if (first != last) {
-        typename std::iterator_traits<InputIterator>::value_type init = uOp(*first);
-        *result++ = init;
-        if (++first != last)
-            return boost::algorithm::transform_inclusive_scan
-                                              (first, last, result, bOp, uOp, init);
-        }
+    if (first != last)
+        return detail::transform_inclusive_scan_first(first, last, result, bOp, uOp, uOp(*first));
 
     return result;
 }
